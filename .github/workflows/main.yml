@@ -63,8 +63,12 @@ jobs:
           LAUNCHER="${GITHUB_WORKSPACE}"/launch_dnstwist.sh
           echo "#!/bin/bash" > "${LAUNCHER}"
           echo "cat /opt/dnstwist/dictionaries/*_tlds.dict > /opt/dnstwist/dictionaries/common_and_abused_tlds.dict" >> "${LAUNCHER}"
-          echo "export WEBDRIVER_PAGELOAD_TIMEOUT=30" >> "${LAUNCHER}"
-          echo 'exec /opt/dnstwist/dnstwist.py "$@"' >> "${LAUNCHER}"
+          echo "export WEBDRIVER_PAGELOAD_TIMEOUT=60" >> "${LAUNCHER}"
+          # Dirty hack for older versions without this config.
+          echo "cat /opt/dnstwist/dnstwist.py | sed 's#WEBDRIVER_TIMEOUT = 12#WEBDRIVER_TIMEOUT = 60#' > dnstwist.py" >> "${LAUNCHER}"
+          echo 'chmod +x dnstwist.py' >> "${LAUNCHER}"
+          echo 'exec dnstwist.py "$@"' >> "${LAUNCHER}"
+          #echo 'exec /opt/dnstwist/dnstwist.py "$@"' >> "${LAUNCHER}"
           chmod +x "${LAUNCHER}"
           echo "Generated launcher ${LAUNCHER} with content:"
           echo "***"
