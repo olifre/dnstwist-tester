@@ -63,6 +63,7 @@ jobs:
           LAUNCHER="${GITHUB_WORKSPACE}"/launch_dnstwist.sh
           echo "#!/bin/bash" > "${LAUNCHER}"
           echo "cat /opt/dnstwist/dictionaries/*_tlds.dict > /opt/dnstwist/dictionaries/common_and_abused_tlds.dict" >> "${LAUNCHER}"
+          echo "export WEBDRIVER_PAGELOAD_TIMEOUT=30" >> "${LAUNCHER}"
           echo 'exec /opt/dnstwist/dnstwist.py "$@"' >> "${LAUNCHER}"
           chmod +x "${LAUNCHER}"
           echo "Generated launcher ${LAUNCHER} with content:"
@@ -77,7 +78,7 @@ jobs:
         #  entrypoint: /opt/dnstwist/dnstwist.py
         #  args: ${{ matrix.args }} --format csv --output ${{ matrix.domain }}.csv ${{ matrix.domain }}
         run: |
-          docker run --env WEBDRIVER_PAGELOAD_TIMEOUT=30 --workdir /github/workspace -v "${GITHUB_WORKSPACE}":/github/workspace --entrypoint /github/workspace/launch_dnstwist.sh elceef/dnstwist:phash ${{ matrix.args }} --format csv --phash --screenshots ${{ matrix.domain }}-screenshots/ --output ${{ matrix.domain }}.csv ${{ matrix.domain }}
+          docker run --workdir /github/workspace -v "${GITHUB_WORKSPACE}":/github/workspace --entrypoint /github/workspace/launch_dnstwist.sh elceef/dnstwist:phash ${{ matrix.args }} --format csv --phash --screenshots ${{ matrix.domain }}-screenshots/ --output ${{ matrix.domain }}.csv ${{ matrix.domain }}
 
       - name: Failure, verbose inline check of ${{ matrix.domain }} with dnstwist
         if: ${{ failure() && steps.dnstwistcheck.conclusion == 'failure' }}
@@ -86,7 +87,7 @@ jobs:
         #  entrypoint: /opt/dnstwist/dnstwist.py
         #  args: ${{ matrix.args }} ${{ matrix.domain }}
         run: |
-          docker run -t --env WEBDRIVER_PAGELOAD_TIMEOUT=30 --workdir /github/workspace -v "${GITHUB_WORKSPACE}":/github/workspace --entrypoint /github/workspace/launch_dnstwist.sh elceef/dnstwist:phash ${{ matrix.args }} --phash --screenshots ${{ matrix.domain }}-screenshots/ ${{ matrix.domain }}
+          docker run -t --workdir /github/workspace -v "${GITHUB_WORKSPACE}":/github/workspace --entrypoint /github/workspace/launch_dnstwist.sh elceef/dnstwist:phash ${{ matrix.args }} --phash --screenshots ${{ matrix.domain }}-screenshots/ ${{ matrix.domain }}
 
       - name: Sort CSV of ${{ matrix.domain }} for stable ordering
         run: |
