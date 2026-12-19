@@ -67,7 +67,7 @@ jobs:
           # Dirty hack for older versions without this config.
           echo "cat /opt/dnstwist/dnstwist.py | sed 's#WEBDRIVER_TIMEOUT = 12#WEBDRIVER_TIMEOUT = 60#' > dnstwist.py" >> "${LAUNCHER}"
           echo 'chmod +x dnstwist.py' >> "${LAUNCHER}"
-          echo 'exec dnstwist.py "$@"' >> "${LAUNCHER}"
+          echo 'exec ./dnstwist.py "$@"' >> "${LAUNCHER}"
           #echo 'exec /opt/dnstwist/dnstwist.py "$@"' >> "${LAUNCHER}"
           chmod +x "${LAUNCHER}"
           echo "Generated launcher ${LAUNCHER} with content:"
