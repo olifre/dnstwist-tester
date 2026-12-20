@@ -66,6 +66,10 @@ jobs:
           echo "export WEBDRIVER_PAGELOAD_TIMEOUT=120" >> "${LAUNCHER}"
           # Dirty hack for older versions without this config.
           echo "cat /opt/dnstwist/dnstwist.py | sed 's#WEBDRIVER_TIMEOUT = 12#WEBDRIVER_TIMEOUT = 120#' > dnstwist.py" >> "${LAUNCHER}"
+          # Dirty hack to switch to "eager" mode, i.e. ignore unloadable external resources.
+          cat << 'EOF' >> "${LAUNCHER}"
+            sed -i "s/\([[:space:]]*\)\(self\.driver = webdriver\.Chrome(options=chrome_options)\)/\1chrome_options.page_load_strategy = 'eager'\n\1\2/" dnstwist.py
+          EOF
           echo 'chmod +x dnstwist.py' >> "${LAUNCHER}"
           echo 'exec ./dnstwist.py "$@"' >> "${LAUNCHER}"
           #echo 'exec /opt/dnstwist/dnstwist.py "$@"' >> "${LAUNCHER}"
