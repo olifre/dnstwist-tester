@@ -75,6 +75,10 @@ jobs:
           cat "${LAUNCHER}"
           echo "***"
 
+      - name: Simple curl of ${{ matrix.domain }} to check it is reachable
+        run: |
+          curl -vL ${{ matrix.domain }}
+
       - name: Check ${{ matrix.domain }} with dnstwist
         id: dnstwistcheck
         #uses: docker://elceef/dnstwist:phash
